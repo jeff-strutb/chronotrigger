@@ -47,6 +47,8 @@ Flow MenuFadeOut(void)
 
     switch (step->at) {
     case DARKER:
+        /* Confirm can arrive while this screen is still fading in. Only one fade can own the brightness. */
+        MenuTasksStop(SLOT_BIT(SLOT_FADE));
         if (picture.brightness > FADE_STEP) {
             picture.brightness -= FADE_STEP;
             return flow_wait();

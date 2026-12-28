@@ -18,14 +18,35 @@ static bool darkens(void)
     return true;
 }
 
+/* With the view between tiles the battle's offsets within a tile are screen offsets, not map offsets.
+   On the castle stairs this can put the leader inside the wall. If the battle left the leader in place,
+   keep the original footing when the reconstructed spot is closed. */
+static bool keep_footing(const FieldObject *object, const BattlePlace *place, u8 column, u8 row)
+{
+    if (object != party_object(0) || column != object_column(object) || row != object_row(object)
+        || place->dot_x != (object->screen_x & 15) || place->dot_y != (object->screen_y & 15)) {
+        return false;
+    }
+    TileSpot tile = MapInside(column, row);
+    Place before = { object->x, object->y };
+    Place after = { (u16)((column * TILE_DOTS + place->dot_x) * STEP_DOT),
+                    (u16)((row * TILE_DOTS + place->dot_y) * STEP_DOT) };
+
+    return MapHeightCloses(MapGroundAtSpot(tile, after).level)
+           && !MapHeightCloses(MapGroundAtSpot(tile, before).level);
+}
+
 /* Puts an object where the battle's record has it. */
 static void stand_at(FieldObject *object, const BattlePlace *place)
 {
-    object_to_tile(object, (u8)(place->column + (MapViewLeft() >> 1)), (u8)(place->row + (MapViewTop() >> 1)),
-                   (u8)(place->dot_x * STEP_DOT), (u8)(place->dot_y * STEP_DOT));
+    u8 column = (u8)(place->column + (MapViewLeft() >> 1)), row = (u8)(place->row + (MapViewTop() >> 1));
+
+    if (!keep_footing(object, place, column, row)) {
+        object_to_tile(object, column, row, (u8)(place->dot_x * STEP_DOT), (u8)(place->dot_y * STEP_DOT));
+        object->screen_x = (s16)(place->column * TILE_DOTS + place->dot_x);
+        object->screen_y = object->seen_y = (s16)(place->row * TILE_DOTS + place->dot_y);
+    }
     object->pose = place->pose;
-    object->screen_x = (s16)(place->column * TILE_DOTS + place->dot_x);
-    object->screen_y = object->seen_y = (s16)(place->row * TILE_DOTS + place->dot_y);
     object->pose_ticks = 0;
     ObjectRowEnter(object);
     ObjectPoseRestore(object);

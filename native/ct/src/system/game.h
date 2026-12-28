@@ -200,6 +200,7 @@ typedef struct BattleEnemyPlace {
     u8 picture_set;                     /* +9: whose tiles it is drawn with: a figure (figure_tiles) */
     u16 colours;                        /* its own row of figure_colours, whoever has the palette */
     bool seen;                          /* the battle's answer: it was in the picture as the battle ended */
+    bool remains;                       /* and it stands on the map again behind the battle (what is left of +7) */
 } BattleEnemyPlace;
 typedef enum BattleOption {             /* $7E2A1F */
     BATTLE_PARTY_STAYS_APART = 0x80,    /* the followers do not come back to the leader after it */

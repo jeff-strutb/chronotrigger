@@ -123,6 +123,8 @@ void BattleMarkNearDeath(u8 fighter);
 extern bool confusion_seen[FIGHTERS];   /* $7EAE7A: BattleMarkStates has seen him confused the last time */
 void BattleMarkStates(u8 fighter);      /* which clocks run, by the states he has now */
 Flow BattleUpdateWhoStands(void);       /* and party_all_down */
+void BattleClearEnemyMarks(void);       /* BattleEnemyPlace.remains, as the battle ends */
+void BattleMarkEnemiesMet(void);        /* the same behind one that played by itself */
 Flow BattleUpdateFighterStands(u8 fighter);
 Flow BattleClearFallenEnemies(void);
 

@@ -64,10 +64,15 @@ static void BattleGfxSpecialBandGrow(ScreenScript *own)
 /*
  * @routine CD:2D39 BattleGfxSpecialBandOnSprites
  * WHAT IT DOES: Lets the colour band grow brighter over the effect's layer and the sprites.
+ * HOW: It sets a variable of the action's animation script too: the parts of Aura Whirl and Aura Beam that move the
+ *   figures wait for it, and would wait for ever.
  */
 static void BattleGfxSpecialBandOnSprites(ScreenScript *own)
 {
+    enum { BAND_IS_THERE = 26 };
+
     (void)own;
+    script.variables[BAND_IS_THERE] = 1;
     BattleGfxDrawColorBand(SHOW_3 | SHOW_SPRITES);
 }
 

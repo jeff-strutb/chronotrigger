@@ -5,14 +5,14 @@
 /*
  * @routine C1:DA37 BattleGiveBackPoints
  * WHAT IT DOES: Gives one target hit points, magic points or both.
- * HOW: HEALS_ALL gives as many as the target can have. Otherwise it is the figure times the rate over 50 for hit
- * points, and if the division leaves a rest, a number below the figure is added; of magic points it is the rate itself.
+ * HOW: HEALS_ALL gives as many as the target can have. Otherwise it is the figure times the rate for hit points, and
+ * unless that is a multiple of 50, a number below the figure is added; of magic points it is ten times the rate.
  * A member gets at most 999 hit points. Magic points are a part of their own behind the hit points, and have the next
  * page when both are given.
  */
 void BattleGiveBackPoints(const Attack *attack, u8 heals, u8 figure, u8 rate)
 {
-    enum { PARTS_OF_FIGURE = 50 };
+    enum { EVEN_FIGURE = 50, MAGIC_A_RATE = 10 };
     const Fighter *target = &fighters[attack->target];
     u8 page = attack->page;
 
@@ -20,10 +20,8 @@ void BattleGiveBackPoints(const Attack *attack, u8 heals, u8 figure, u8 rate)
         u32 points = target->hp_most;
 
         if (rate != HEALS_ALL) {
-            u32 product = (u32)figure * rate;
-
-            points = product / PARTS_OF_FIGURE;
-            if (product % PARTS_OF_FIGURE != 0) {
+            points = (u32)figure * rate;
+            if (points % EVEN_FIGURE != 0) {
                 points += BattleRandomBetween(figure, 0);
             }
         }
@@ -35,7 +33,7 @@ void BattleGiveBackPoints(const Attack *attack, u8 heals, u8 figure, u8 rate)
         page++;
     }
     if (heals & HEALS_MP) {
-        u32 points = rate == HEALS_ALL ? target->mp_most : rate;
+        u32 points = rate == HEALS_ALL ? target->mp_most : (u32)rate * MAGIC_A_RATE;
 
         BattleEnterResult(attack->part + 1, attack->target, -(s32)points, true);
         BattleShowPoints(page, attack->target, points, POINTS_MP_GAIN);

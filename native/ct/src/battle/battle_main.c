@@ -69,6 +69,7 @@ static Flow show_defeat(void)
     switch (step->at) {
     case START:
         BattleEndPartyStates();
+        BattleClearEnemyMarks();
         game.story[STORY_BATTLE_RESULT] = BATTLE_LOST;
         BattleCloseAllMenus();
         defeat_shown = true;
@@ -99,6 +100,7 @@ static Flow show_victory(void)
 
     switch (step->at) {
     case START:
+        BattleClearEnemyMarks();
         game.story[STORY_BATTLE_RESULT] = BATTLE_WON;
         BattleEndPartyStates();
         step->at = POSES;
@@ -138,6 +140,7 @@ static Flow show_flight(void)
         BattleLiftTheFallen();
         BattleKeepPartyRecords();
         BattleKeepItems();
+        BattleClearEnemyMarks();
     }
     return flow_done();
 }
@@ -256,6 +259,7 @@ static Flow run_rounds(Ending *ending)
                 }
             }
             if (is_show()) {
+                BattleMarkEnemiesMet();
                 *ending = ENDING_NO_REWARDS;
                 return flow_done();
             }
@@ -267,6 +271,7 @@ static Flow run_rounds(Ending *ending)
                 return FLOW_WAITS;
             }
             if (is_show()) {
+                BattleMarkEnemiesMet();
                 *ending = ENDING_NO_REWARDS;
                 return flow_done();
             }

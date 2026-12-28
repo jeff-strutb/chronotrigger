@@ -33,13 +33,13 @@ static void stand_at(FieldObject *object, const BattlePlace *place)
 
 /*
  * @routine C0:07EC FieldPlaceEnemy
- * WHAT IT DOES: Puts one enemy back on the map after a battle, or takes it off for good: a small one of the first kind
- *   that was not kept back dissolves when it is beaten. Its script is switched off then. When the battle ends the stay
- *   in this place, the enemies stand as the battle's last picture had them.
+ * WHAT IT DOES: Puts one enemy back on the map after a battle, or takes it off for good, as the battle has said
+ *   (BattleClearEnemyMarks, BattleMarkEnemiesMet). Its script is switched off then. When the battle ends the stay in
+ *   this place, the enemies stand as the battle's last picture had them.
  */
 static void place_enemy(FieldObject *object, const BattleEnemyPlace *enemy, bool place_ends)
 {
-    if (place_ends ? enemy->seen : enemy->size != LOOK_SMALL || enemy->stays || enemy->kept_back) {
+    if (place_ends ? enemy->seen : enemy->remains) {
         stand_at(object, &enemy->place);
         return;
     }

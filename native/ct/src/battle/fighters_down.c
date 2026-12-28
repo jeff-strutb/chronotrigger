@@ -146,6 +146,33 @@ Flow BattleUpdateFighterStands(u8 fighter)
     return flow_done();
 }
 
+/*
+ * @routine C1:B3BB BattleClearEnemyMarks
+ * WHAT IT DOES: The end of a battle that was won, lost or fled from: only the enemies of the field's second kind, that
+ * stay lying there, are to be on the map again, whatever their size and whether they were seen or not.
+ */
+void BattleClearEnemyMarks(void)
+{
+    for (unsigned enemy = 0; enemy < ENEMIES; enemy++) {
+        battle_request.enemies[enemy].remains = battle_request.enemies[enemy].stays;
+    }
+}
+
+/*
+ * @routine C1:B3D2 BattleMarkEnemiesMet
+ * WHAT IT DOES: The end of a battle that played by itself: all who took part in it are on the map again. One who did
+ * not come into it is as the field had him.
+ */
+void BattleMarkEnemiesMet(void)
+{
+    for (unsigned enemy = 0; enemy < ENEMIES; enemy++) {
+        BattleEnemyPlace *place = &battle_request.enemies[enemy];
+        bool met = who_takes_part[FIRST_ENEMY + enemy] != WHO_NONE && !enemy_kept_back[enemy];
+
+        place->remains = met || place->size != 0 || place->stays || place->kept_back;
+    }
+}
+
 /* Whether the kind's answers to being struck begin with one for being struck down: then his script says how he goes. */
 static bool goes_his_own_way(u8 enemy)
 {

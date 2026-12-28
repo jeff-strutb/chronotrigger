@@ -199,10 +199,9 @@ static inline FieldObject *party_object(unsigned member)
     return field_party.members[member] == NO_OBJECT ? NULL : &field_objects[field_party.members[member]];
 }
 
-/* ---- the drawing order: a list of objects for each four lines of the picture ----
+/* ---- the drawing order: a list of objects for each four lines of the map ----
  *
- * An object's row is screen_y >> 2, the original's measure; but the original's 64 rows went round, and here an object
- * above or below the screen has a row of its own, as many as there can be of a map in a tall picture. */
+ * A signed map position has sixteen places per dot. Each row covers 64 places, including those above zero. */
 
 enum { OBJECT_ROW_FIRST = -512, OBJECT_ROW_END = 1024 };
 extern u8 row_first[OBJECT_ROW_END - OBJECT_ROW_FIRST];         /* $7E0E00: each list's head, or NO_OBJECT */

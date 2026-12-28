@@ -21,25 +21,27 @@ static void find_places(void)
     const WorldRecord *record = world_record();
     unsigned x = game.travel.walkers[0].x / BIG_TILE, y = game.travel.walkers[0].y / BIG_TILE;
 
+    /* The original comparison masks the packed place with $3F7F. Only the low six bits of the
+       row locate it on the map. Denadoro Mountains, for example, has row $E4 for $24. */
     stand_on_nothing();
     for (unsigned n = 0; n < record->exits && world_map.exit_found == NOTHING_FOUND; n++) {
         const WorldExit *way_out = &world_map.exits[n];
 
-        if (way_out->on && way_out->x == x && way_out->y == y) {
+        if (way_out->on && way_out->x == x && way_out->y % WORLD_BIG_ROWS == y) {
             world_map.exit_found = (s16)n;
         }
     }
     for (unsigned n = 0; n < record->events && world_map.event_found == NOTHING_FOUND; n++) {
         const WorldEvent *event = &world_map.events[n];
 
-        if (event->on && event->x == x && event->y == y) {
+        if (event->on && event->x == x && event->y % WORLD_BIG_ROWS == y) {
             world_map.event_found = (s16)n;
         }
     }
     for (unsigned n = 0; n < record->marks && world_map.mark_found == NOTHING_FOUND; n++) {
         const WorldMark *mark = &world_map.marks[n];
 
-        if (mark->on && mark->x == x && mark->y == y) {
+        if (mark->on && mark->x == x && mark->y % WORLD_BIG_ROWS == y) {
             world_map.mark_found = (s16)n;
         }
     }

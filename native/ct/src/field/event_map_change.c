@@ -36,6 +36,8 @@ EventNext EventBattle(u16 at)
     }
     battle_request.setup = EventByte((u16)(at + 1));
     battle_request.options = EventByte((u16)(at + 2));
+    /* $D8 sets $21. The map-copy step aligns the view to a tile before battle positions are recorded. */
+    field_requests.map_copy = true;
     field_requests.battle = true;
     field_party.player_control = false;
     return event_stop(at);

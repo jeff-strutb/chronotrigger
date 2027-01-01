@@ -1,4 +1,4 @@
-/* object_rows.c: the drawing order of the objects: a list for each row of the screen, so that who stands lower is drawn
+/* object_rows.c: the drawing order of the objects: a list for each row of the map, so that who stands lower is drawn
    over who stands higher. An object knows the one before and the one after it in its row's list. */
 #include <string.h>
 
@@ -7,16 +7,11 @@
 static u8 number_of(const FieldObject *object) { return (u8)(object - field_objects); }
 static u8 *head_of(int row) { return &row_first[row - OBJECT_ROW_FIRST]; }
 
-/* The row an object stands in: four lines of the screen each. Whoever is so far off that there is no row goes to the
-   nearest. */
+/* Keep the four-line rows fixed to the map. Basing them on screen_y lets a one-line camera pan
+   change which of two stationary neighbours is in front. Use the same signed place as ObjectScreenPlace. */
 static s16 row_of(const FieldObject *object)
 {
-    int row = object->screen_y >> 2;
-
-    if (row < OBJECT_ROW_FIRST) {
-        return OBJECT_ROW_FIRST;
-    }
-    return (s16)(row >= OBJECT_ROW_END ? OBJECT_ROW_END - 1 : row);
+    return (s16)object->y >> 6;
 }
 
 /*

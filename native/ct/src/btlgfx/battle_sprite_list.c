@@ -93,7 +93,14 @@ static unsigned list_turns(Turn turns[TURNS_MOST])
 static void draw_picture(unsigned n, int x, int y)
 {
     const BattleFigure *figure = &figures[n];
+    enum { DRAGON_TANK = 0x93, TANK_HEAD = 0xAD, HEAD = FIRST_ENEMY + 6 };
     unsigned palette = figure_palette(n);
+
+    /* The horn and brow above the face belong to the tank's fixed picture. Include them in the head's
+       hit flash. The flag and chassis stay in the body's colours. */
+    bool flash_head = n == FIRST_ENEMY && enemy_figures[0].kind == DRAGON_TANK
+        && enemy_figures[HEAD - FIRST_ENEMY].kind == TANK_HEAD && figures[HEAD].present
+        && figures[HEAD].hiding == FIGURE_SEEN && figures[HEAD].palette == PALETTE_ROUND;
 
     if (figure->hiding != FIGURE_SEEN) {
         return;
@@ -101,7 +108,18 @@ static void draw_picture(unsigned n, int x, int y)
     for (unsigned sprite = 0; sprite < figure->sprite_count; sprite++) {
         const Sprite *part = &figure->sprites[sprite];
 
-        add(x + part->x, y + part->y, part->tile, palette, figure->priority, part->hflip, part->vflip);
+        unsigned colours = flash_head && part->y <= -80 ? PALETTE_ROUND : palette;
+
+        /* The neck joint shares a sprite with the tip of the flag. Cover just its right two tiles. */
+        if (flash_head && part->x == 0 && part->y == -64) {
+            for (unsigned row = 0; row < 2; row++) {
+                add_sprite(&(Sprite){
+                    .x = (s16)(x + 8), .y = (s16)(y + part->y + (int)row * 8),
+                    .tile = (u16)(part->tile + 1 + row * 16), .palette = PALETTE_ROUND, .priority = figure->priority
+                });
+            }
+        }
+        add(x + part->x, y + part->y, part->tile, colours, figure->priority, part->hflip, part->vflip);
     }
 }
 
